@@ -1,68 +1,87 @@
+
 package cl.duoc.farmacia.controller;
-import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.TextField;
-import cl.duoc.farmacia.model.Medicamento;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.Label;
+
 import cl.duoc.farmacia.dao.FarmaciaDAOImpl;
+import cl.duoc.farmacia.model.Medicamento;
+import cl.duoc.farmacia.model.InsumoMedico;
 import cl.duoc.farmacia.repository.FarmaciaRepository;
-import javafx.collections.FXCollections;
-import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.beans.property.ReadOnlyObjectWrapper;
+
+import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.collections.FXCollections;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.scene.control.TableCell;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import java.io.IOException;
-import cl.duoc.farmacia.controller.RegistroMedicamentoController;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
-import cl.duoc.farmacia.controller.RegistroLoteController;
-import javafx.scene.control.TableCell;
 
+import java.io.IOException;
 
 public class FarmaciaController {
+
     private FarmaciaRepository repository;
 
-        @FXML
-        private TextField txtBuscar;
+    // =========================
+    // MEDICAMENTOS
+    // =========================
 
-        @FXML
-        private Button btnRegistrar;
+    @FXML private TextField txtBuscar;
+    @FXML private Button btnRegistrar;
+    @FXML private Button btnEditar;
+    @FXML private Button btnEliminar;
 
-        @FXML
-        private Button btnEditar;
+    @FXML private TableView<Medicamento> tablaMedicamentos;
+    @FXML private TableColumn<Medicamento, String> colCodigo;
+    @FXML private TableColumn<Medicamento, String> colNombre;
+    @FXML private TableColumn<Medicamento, String> colUnidad;
+    @FXML private TableColumn<Medicamento, Integer> colStock;
+    @FXML private TableColumn<Medicamento, String> colEstado;
 
-        @FXML
-        private Button btnEliminar;
+    // =========================
+    // INSUMOS
+    // =========================
 
-        @FXML
-        private TableView<Medicamento> tablaMedicamentos;
-
-        @FXML
-        private TableColumn<Medicamento, String> colCodigo;
-
-        @FXML
-        private TableColumn<Medicamento, String> colNombre;
-
-        @FXML
-        private TableColumn<Medicamento, String> colUnidad;
-
-        @FXML
-        private TableColumn<Medicamento, Integer> colStock;
-
-        @FXML
-        private TableColumn<Medicamento, String> colEstado;
+    @FXML private TextField txtBuscarInsumo;
+    @FXML private TableView<InsumoMedico> tablaInsumos;
+    @FXML private TableColumn<InsumoMedico, String> colCodigoInsumo;
+    @FXML private TableColumn<InsumoMedico, String> colNombreInsumo;
+    @FXML private TableColumn<InsumoMedico, String> colDescripcionInsumo;
+    @FXML private TableColumn<InsumoMedico, String> colUnidadInsumo;
 
     @FXML
     public void initialize() {
 
-        repository = new FarmaciaRepository(
-                new FarmaciaDAOImpl()
+        repository = new FarmaciaRepository(new FarmaciaDAOImpl());
+
+        configurarTablaMedicamentos();
+        configurarTablaInsumos();
+
+        cargarMedicamentos();
+        cargarInsumos();
+
+        txtBuscar.textProperty().addListener(
+                (observable, anterior, nuevo) ->
+                        tablaMedicamentos.setItems(
+                                FXCollections.observableArrayList(
+                                        repository.buscarMedicamentos(nuevo)
+                                )
+                        )
         );
+
+        txtBuscarInsumo.textProperty().addListener(
+                (observable, anterior, nuevo) ->
+                        tablaInsumos.setItems(
+                                FXCollections.observableArrayList(
+                                        repository.buscarInsumos(nuevo)
+                                )
+                        )
+        );
+    }
+
+    private void configurarTablaMedicamentos() {
 
         tablaMedicamentos.setPlaceholder(
                 new Label("No hay medicamentos registrados.")
@@ -94,9 +113,9 @@ public class FarmaciaController {
                     cellData.getValue().getId()
             );
 
-            String estado = stock > 0 ? "Disponible" : "Sin stock";
-
-            return new ReadOnlyObjectWrapper<>(estado);
+            return new ReadOnlyObjectWrapper<>(
+                    stock > 0 ? "Disponible" : "Sin stock"
+            );
         });
 
         colEstado.setCellFactory(column -> new TableCell<>() {
@@ -107,12 +126,9 @@ public class FarmaciaController {
                 super.updateItem(estado, empty);
 
                 if (empty || estado == null) {
-
                     setText(null);
                     setStyle("");
-
                 } else {
-
                     setText(estado);
 
                     if (estado.equals("Disponible")) {
@@ -123,17 +139,29 @@ public class FarmaciaController {
                 }
             }
         });
+    }
 
-        cargarMedicamentos();
-        txtBuscar.textProperty().addListener((observable, valorAnterior, nuevoValor) -> {
+    private void configurarTablaInsumos() {
 
-            tablaMedicamentos.setItems(
-                    FXCollections.observableArrayList(
-                            repository.buscarMedicamentos(nuevoValor)
-                    )
-            );
+        tablaInsumos.setPlaceholder(
+                new Label("No hay insumos médicos registrados.")
+        );
 
-        });
+        colCodigoInsumo.setCellValueFactory(
+                new PropertyValueFactory<>("codigo")
+        );
+
+        colNombreInsumo.setCellValueFactory(
+                new PropertyValueFactory<>("nombre")
+        );
+
+        colDescripcionInsumo.setCellValueFactory(
+                new PropertyValueFactory<>("descripcion")
+        );
+
+        colUnidadInsumo.setCellValueFactory(
+                new PropertyValueFactory<>("unidadMedida")
+        );
     }
 
     private void cargarMedicamentos() {
@@ -147,11 +175,25 @@ public class FarmaciaController {
         tablaMedicamentos.refresh();
     }
 
+    private void cargarInsumos() {
+
+        tablaInsumos.setItems(
+                FXCollections.observableArrayList(
+                        repository.obtenerInsumos()
+                )
+        );
+
+        tablaInsumos.refresh();
+    }
+
+    // =========================
+    // FORMULARIOS MEDICAMENTOS
+    // =========================
+
     @FXML
     private void abrirFormularioRegistro() {
 
         try {
-
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource(
                             "/cl/duoc/farmacia/view/RegistroMedicamentoView.fxml"
@@ -159,20 +201,20 @@ public class FarmaciaController {
             );
 
             Parent root = loader.load();
+
             RegistroMedicamentoController controller = loader.getController();
             controller.setRepository(repository);
 
             Stage ventana = new Stage();
             ventana.setTitle("Registrar medicamento");
             ventana.setScene(new Scene(root));
-
             ventana.initModality(Modality.APPLICATION_MODAL);
-
             ventana.showAndWait();
+
             cargarMedicamentos();
 
         } catch (IOException e) {
-
+            mostrarError("No fue posible abrir el formulario de medicamentos.");
             e.printStackTrace();
         }
     }
@@ -181,7 +223,6 @@ public class FarmaciaController {
     private void abrirFormularioLote() {
 
         try {
-
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource(
                             "/cl/duoc/farmacia/view/RegistroLoteView.fxml"
@@ -191,48 +232,35 @@ public class FarmaciaController {
             Parent root = loader.load();
 
             RegistroLoteController controller = loader.getController();
-
             controller.setRepository(repository);
-
             controller.cargarMedicamentos();
 
             Stage ventana = new Stage();
-
             ventana.setTitle("Registrar ingreso de medicamentos");
-
             ventana.setScene(new Scene(root));
-
             ventana.initModality(Modality.APPLICATION_MODAL);
-
             ventana.showAndWait();
 
             cargarMedicamentos();
 
         } catch (IOException e) {
-
+            mostrarError("No fue posible abrir el formulario de lotes.");
             e.printStackTrace();
-
         }
     }
 
     @FXML
     private void abrirFormularioEdicion() {
 
-        Medicamento seleccionado = tablaMedicamentos.getSelectionModel().getSelectedItem();
+        Medicamento seleccionado =
+                tablaMedicamentos.getSelectionModel().getSelectedItem();
 
         if (seleccionado == null) {
-
-            Alert alerta = new Alert(Alert.AlertType.WARNING);
-            alerta.setTitle("Editar medicamento");
-            alerta.setHeaderText(null);
-            alerta.setContentText("Debe seleccionar un medicamento para editarlo.");
-            alerta.showAndWait();
-
+            mostrarAdvertencia("Debe seleccionar un medicamento para editarlo.");
             return;
         }
 
         try {
-
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource(
                             "/cl/duoc/farmacia/view/RegistroMedicamentoView.fxml"
@@ -242,22 +270,19 @@ public class FarmaciaController {
             Parent root = loader.load();
 
             RegistroMedicamentoController controller = loader.getController();
-
             controller.setRepository(repository);
             controller.setMedicamentoEditar(seleccionado);
 
             Stage ventana = new Stage();
             ventana.setTitle("Editar medicamento");
             ventana.setScene(new Scene(root));
-
             ventana.initModality(Modality.APPLICATION_MODAL);
-
             ventana.showAndWait();
 
             cargarMedicamentos();
 
         } catch (IOException e) {
-
+            mostrarError("No fue posible abrir el formulario de edición.");
             e.printStackTrace();
         }
     }
@@ -265,16 +290,11 @@ public class FarmaciaController {
     @FXML
     private void eliminarMedicamento() {
 
-        Medicamento seleccionado = tablaMedicamentos.getSelectionModel().getSelectedItem();
+        Medicamento seleccionado =
+                tablaMedicamentos.getSelectionModel().getSelectedItem();
 
         if (seleccionado == null) {
-
-            Alert alerta = new Alert(Alert.AlertType.WARNING);
-            alerta.setTitle("Eliminar medicamento");
-            alerta.setHeaderText(null);
-            alerta.setContentText("Debe seleccionar un medicamento para eliminarlo.");
-            alerta.showAndWait();
-
+            mostrarAdvertencia("Debe seleccionar un medicamento para eliminarlo.");
             return;
         }
 
@@ -290,41 +310,27 @@ public class FarmaciaController {
             if (respuesta == ButtonType.OK) {
 
                 repository.eliminarMedicamento(seleccionado.getId());
-
                 cargarMedicamentos();
 
-                Alert resultado = new Alert(Alert.AlertType.INFORMATION);
-                resultado.setTitle("Eliminación exitosa");
-                resultado.setHeaderText(null);
-                resultado.setContentText("El medicamento fue eliminado correctamente.");
-                resultado.showAndWait();
+                mostrarInformacion("El medicamento fue eliminado correctamente.");
             }
         });
     }
 
-
     @FXML
     private void abrirConsultaLotes() {
 
-        Medicamento seleccionado = tablaMedicamentos
-                .getSelectionModel()
-                .getSelectedItem();
+        Medicamento seleccionado =
+                tablaMedicamentos.getSelectionModel().getSelectedItem();
 
         if (seleccionado == null) {
-
-            Alert alerta = new Alert(Alert.AlertType.WARNING);
-            alerta.setTitle("Consultar lotes");
-            alerta.setHeaderText(null);
-            alerta.setContentText(
+            mostrarAdvertencia(
                     "Debe seleccionar un medicamento para consultar sus lotes."
             );
-            alerta.showAndWait();
-
             return;
         }
 
         try {
-
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource(
                             "/cl/duoc/farmacia/view/ConsultarLotesView.fxml"
@@ -334,34 +340,134 @@ public class FarmaciaController {
             Parent root = loader.load();
 
             ConsultarLotesController controller = loader.getController();
-
             controller.setRepository(repository);
             controller.setMedicamento(seleccionado);
             controller.cargarLotes();
 
             Stage ventana = new Stage();
-
             ventana.setTitle("Consultar lotes del medicamento");
             ventana.setScene(new Scene(root));
-
             ventana.initModality(Modality.APPLICATION_MODAL);
-
             ventana.showAndWait();
 
         } catch (IOException e) {
-
+            mostrarError("No fue posible abrir la consulta de lotes.");
             e.printStackTrace();
-
-            Alert alerta = new Alert(Alert.AlertType.ERROR);
-            alerta.setTitle("Error");
-            alerta.setHeaderText(null);
-            alerta.setContentText(
-                    "No fue posible abrir la consulta de lotes."
-            );
-            alerta.showAndWait();
         }
     }
 
+    // =========================
+    // FORMULARIOS INSUMOS
+    // =========================
 
+    @FXML
+    private void abrirFormularioRegistroInsumo() {
+        abrirFormularioInsumo(null);
+    }
+
+    @FXML
+    private void abrirFormularioEdicionInsumo() {
+
+        InsumoMedico seleccionado =
+                tablaInsumos.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            mostrarAdvertencia("Debe seleccionar un insumo para editarlo.");
+            return;
+        }
+
+        abrirFormularioInsumo(seleccionado);
+    }
+
+    private void abrirFormularioInsumo(InsumoMedico insumo) {
+
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/cl/duoc/farmacia/view/RegistroInsumoView.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            RegistroInsumoController controller = loader.getController();
+            controller.setRepository(repository);
+
+            if (insumo != null) {
+                controller.setInsumoEditar(insumo);
+            }
+
+            Stage ventana = new Stage();
+            ventana.setTitle(
+                    insumo == null ? "Registrar insumo médico" : "Editar insumo médico"
+            );
+            ventana.setScene(new Scene(root));
+            ventana.initModality(Modality.APPLICATION_MODAL);
+            ventana.showAndWait();
+
+            cargarInsumos();
+
+        } catch (IOException e) {
+            mostrarError("No fue posible abrir el formulario de insumos.");
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void eliminarInsumo() {
+
+        InsumoMedico seleccionado =
+                tablaInsumos.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            mostrarAdvertencia("Debe seleccionar un insumo para eliminarlo.");
+            return;
+        }
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar eliminación");
+        confirmacion.setHeaderText("Eliminar insumo médico");
+        confirmacion.setContentText(
+                "¿Está seguro de eliminar " + seleccionado.getNombre() + "?"
+        );
+
+        confirmacion.showAndWait().ifPresent(respuesta -> {
+
+            if (respuesta == ButtonType.OK) {
+
+                repository.eliminarInsumo(seleccionado.getId());
+                cargarInsumos();
+
+                mostrarInformacion("El insumo médico fue eliminado correctamente.");
+            }
+        });
+    }
+
+    // =========================
+    // ALERTAS
+    // =========================
+
+    private void mostrarAdvertencia(String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.WARNING);
+        alerta.setTitle("Atención");
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
+    }
+
+    private void mostrarInformacion(String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+        alerta.setTitle("Operación exitosa");
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
+    }
+
+    private void mostrarError(String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.ERROR);
+        alerta.setTitle("Error");
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
+    }
 }
-

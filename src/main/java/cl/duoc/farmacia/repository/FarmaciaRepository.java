@@ -1,7 +1,11 @@
+
 package cl.duoc.farmacia.repository;
+
 import cl.duoc.farmacia.dao.FarmaciaDAO;
 import cl.duoc.farmacia.model.Medicamento;
 import cl.duoc.farmacia.model.Lote;
+import cl.duoc.farmacia.model.InsumoMedico;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
@@ -14,13 +18,19 @@ public class FarmaciaRepository {
 
     private final List<Medicamento> medicamentos;
     private final List<Lote> lotes;
+    private final List<InsumoMedico> insumos;
 
     public FarmaciaRepository(FarmaciaDAO dao) {
         this.dao = dao;
 
         this.medicamentos = new ArrayList<>(dao.cargarMedicamentos());
         this.lotes = new ArrayList<>(dao.cargarLotes());
+        this.insumos = new ArrayList<>(dao.cargarInsumos());
     }
+
+    // =========================
+    // MEDICAMENTOS
+    // =========================
 
     public void registrarMedicamento(String codigo, String nombre,
                                      String descripcion, String unidadMedida) {
@@ -206,12 +216,120 @@ public class FarmaciaRepository {
         Map<Medicamento, Integer> inventario = new LinkedHashMap<>();
 
         for (Medicamento medicamento : medicamentos) {
-
             int stock = obtenerStock(medicamento.getId());
-
             inventario.put(medicamento, stock);
         }
 
         return inventario;
+    }
+
+    // =========================
+    // INSUMOS MÉDICOS
+    // =========================
+
+    public void registrarInsumo(String codigo, String nombre,
+                                String descripcion, String unidadMedida) {
+
+        if (codigo == null || codigo.isBlank()
+                || nombre == null || nombre.isBlank()
+                || unidadMedida == null || unidadMedida.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Faltan datos obligatorios del insumo médico."
+            );
+        }
+
+        boolean existe = insumos.stream()
+                .anyMatch(i -> i.getCodigo().equalsIgnoreCase(codigo));
+
+        if (existe) {
+            throw new IllegalArgumentException(
+                    "Ya existe un insumo médico con ese código."
+            );
+        }
+
+        String id = java.util.UUID.randomUUID().toString();
+
+        InsumoMedico insumo = new InsumoMedico(
+                id, codigo, nombre, descripcion, unidadMedida
+        );
+
+        insumos.add(insumo);
+
+        dao.guardarInsumos(insumos);
+    }
+
+    public List<InsumoMedico> obtenerInsumos() {
+        return new ArrayList<>(insumos);
+    }
+
+    public List<InsumoMedico> buscarInsumos(String criterio) {
+
+        if (criterio == null || criterio.isBlank()) {
+            return obtenerInsumos();
+        }
+
+        String busqueda = criterio.toLowerCase().trim();
+
+        return insumos.stream()
+                .filter(i -> i.getNombre().toLowerCase().contains(busqueda)
+                        || i.getCodigo().toLowerCase().contains(busqueda))
+                .toList();
+    }
+
+    public void editarInsumo(String id, String codigo, String nombre,
+                             String descripcion, String unidadMedida) {
+
+        if (id == null || id.isBlank()
+                || codigo == null || codigo.isBlank()
+                || nombre == null || nombre.isBlank()
+                || unidadMedida == null || unidadMedida.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Faltan datos obligatorios del insumo médico."
+            );
+        }
+
+        InsumoMedico insumo = insumos.stream()
+                .filter(i -> i.getId().equals(id))
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalArgumentException("El insumo médico no existe."));
+
+        boolean codigoExiste = insumos.stream()
+                .anyMatch(i -> !i.getId().equals(id)
+                        && i.getCodigo().equalsIgnoreCase(codigo));
+
+        if (codigoExiste) {
+            throw new IllegalArgumentException(
+                    "Ya existe otro insumo médico con ese código."
+            );
+        }
+
+        insumo.setCodigo(codigo);
+        insumo.setNombre(nombre);
+        insumo.setDescripcion(descripcion);
+        insumo.setUnidadMedida(unidadMedida);
+
+        dao.guardarInsumos(insumos);
+    }
+
+    public void eliminarInsumo(String id) {
+
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException(
+                    "El ID del insumo médico es obligatorio."
+            );
+        }
+
+        boolean eliminado = insumos.removeIf(
+                i -> i.getId().equals(id)
+        );
+
+        if (!eliminado) {
+            throw new IllegalArgumentException("El insumo médico no existe.");
+        }
+
+        dao.guardarInsumos(insumos);
     }
 }

@@ -6,6 +6,8 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.Tab?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -16,90 +18,138 @@
             fx:controller="cl.duoc.farmacia.controller.FarmaciaController">
 
    <top>
-      <VBox prefHeight="60.0" prefWidth="100.0"
-            spacing="8.0"
-            BorderPane.alignment="CENTER">
+      <VBox spacing="8.0" BorderPane.alignment="CENTER">
          <children>
-            <Label text="Sistema de Gestión de Farmacia." />
-            <Label text="Administración de medicamentos e inventario" />
+            <Label text="Sistema de Gestión de Farmacia."/>
+            <Label text="Administración de medicamentos e inventario"/>
          </children>
       </VBox>
    </top>
 
    <center>
-      <VBox prefHeight="200.0" prefWidth="100.0"
-            spacing="15.0"
-            BorderPane.alignment="CENTER">
+      <TabPane tabClosingPolicy="UNAVAILABLE">
 
-         <padding>
-            <Insets bottom="15.0" left="15.0"
-                    right="15.0" top="15.0" />
-         </padding>
+         <!-- PESTAÑA MEDICAMENTOS -->
+         <tabs>
+            <Tab text="Medicamentos">
+               <content>
+                  <VBox spacing="15.0">
+                     <padding>
+                        <Insets bottom="15" left="15" right="15" top="15"/>
+                     </padding>
 
-         <children>
-            <Label text="Inventario de medicamentos" />
+                     <children>
+                        <Label text="Inventario de medicamentos"/>
 
-            <HBox prefHeight="100.0" prefWidth="200.0"
-                  spacing="10.0">
-               <children>
-                  <TextField fx:id="txtBuscar"
-                             promptText="Buscar por nombre o código..." />
+                        <HBox spacing="10.0">
+                           <children>
+                              <TextField fx:id="txtBuscar"
+                                         promptText="Buscar por nombre o código..."/>
 
-                  <Button fx:id="btnRegistrar"
-                          mnemonicParsing="false"
-                          text="Registrar"
-                          onAction="#abrirFormularioRegistro" />
+                              <Button fx:id="btnRegistrar"
+                                      text="Registrar"
+                                      onAction="#abrirFormularioRegistro"/>
 
-                  <Button fx:id="btnEditar"
-                          mnemonicParsing="false"
-                          text="Editar"
-                          onAction="#abrirFormularioEdicion" />
+                              <Button fx:id="btnEditar"
+                                      text="Editar"
+                                      onAction="#abrirFormularioEdicion"/>
 
-                  <Button fx:id="btnEliminar"
-                          mnemonicParsing="false"
-                          text="Eliminar"
-                          onAction="#eliminarMedicamento" />
+                              <Button fx:id="btnEliminar"
+                                      text="Eliminar"
+                                      onAction="#eliminarMedicamento"/>
 
-                  <Button fx:id="btnRegistrarLote"
-                          mnemonicParsing="false"
-                          text="Registrar ingreso"
-                          onAction="#abrirFormularioLote" />
+                              <Button fx:id="btnRegistrarLote"
+                                      text="Registrar ingreso"
+                                      onAction="#abrirFormularioLote"/>
 
-                  <Button fx:id="btnConsultarLotes"
-                          mnemonicParsing="false"
-                          text="Consultar lotes"
-                          onAction="#abrirConsultaLotes" />
-               </children>
-            </HBox>
+                              <Button fx:id="btnConsultarLotes"
+                                      text="Consultar lotes"
+                                      onAction="#abrirConsultaLotes"/>
+                           </children>
+                        </HBox>
 
-            <TableView fx:id="tablaMedicamentos"
-                       prefHeight="200.0"
-                       prefWidth="200.0">
-               <columns>
-                  <TableColumn fx:id="colCodigo"
-                               prefWidth="75.0"
-                               text="Código" />
+                        <TableView fx:id="tablaMedicamentos"
+                                   prefHeight="500.0">
+                           <columns>
+                              <TableColumn fx:id="colCodigo"
+                                           prefWidth="100"
+                                           text="Código"/>
 
-                  <TableColumn fx:id="colNombre"
-                               prefWidth="93.0"
-                               text="Medicamento" />
+                              <TableColumn fx:id="colNombre"
+                                           prefWidth="180"
+                                           text="Medicamento"/>
 
-                  <TableColumn fx:id="colUnidad"
-                               prefWidth="121.0"
-                               text="Unidad de medida" />
+                              <TableColumn fx:id="colUnidad"
+                                           prefWidth="150"
+                                           text="Unidad de medida"/>
 
-                  <TableColumn fx:id="colStock"
-                               minWidth="0.0"
-                               prefWidth="106.0"
-                               text="Stock disponible" />
+                              <TableColumn fx:id="colStock"
+                                           prefWidth="130"
+                                           text="Stock disponible"/>
 
-                  <TableColumn fx:id="colEstado"
-                               prefWidth="120.0"
-                               text="Estado" />
-               </columns>
-            </TableView>
-         </children>
-      </VBox>
+                              <TableColumn fx:id="colEstado"
+                                           prefWidth="120"
+                                           text="Estado"/>
+                           </columns>
+                        </TableView>
+                     </children>
+                  </VBox>
+               </content>
+            </Tab>
+
+            <!-- PESTAÑA INSUMOS -->
+            <Tab text="Insumos médicos">
+               <content>
+                  <VBox spacing="15.0">
+                     <padding>
+                        <Insets bottom="15" left="15" right="15" top="15"/>
+                     </padding>
+
+                     <children>
+                        <Label text="Inventario de insumos médicos"/>
+
+                        <HBox spacing="10.0">
+                           <children>
+                              <TextField fx:id="txtBuscarInsumo"
+                                         promptText="Buscar por nombre o código..."/>
+
+                              <Button text="Registrar"
+                                      onAction="#abrirFormularioRegistroInsumo"/>
+
+                              <Button text="Editar"
+                                      onAction="#abrirFormularioEdicionInsumo"/>
+
+                              <Button text="Eliminar"
+                                      onAction="#eliminarInsumo"/>
+                           </children>
+                        </HBox>
+
+                        <TableView fx:id="tablaInsumos"
+                                   prefHeight="500.0">
+                           <columns>
+                              <TableColumn fx:id="colCodigoInsumo"
+                                           prefWidth="120"
+                                           text="Código"/>
+
+                              <TableColumn fx:id="colNombreInsumo"
+                                           prefWidth="200"
+                                           text="Insumo"/>
+
+                              <TableColumn fx:id="colDescripcionInsumo"
+                                           prefWidth="300"
+                                           text="Descripción"/>
+
+                              <TableColumn fx:id="colUnidadInsumo"
+                                           prefWidth="150"
+                                           text="Unidad de medida"/>
+                           </columns>
+                        </TableView>
+                     </children>
+                  </VBox>
+               </content>
+            </Tab>
+         </tabs>
+      </TabPane>
    </center>
 
 </BorderPane>
